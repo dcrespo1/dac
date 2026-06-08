@@ -1,0 +1,154 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://serco-na.us/schemas/inventory/v1",
+  "title": "Service Inventory Entry",
+  "description": "Schema for workload and service inventory entries in the Serco Enclave Common repo.",
+  "type": "object",
+  "required": [
+    "name",
+    "type",
+    "environment",
+    "version",
+    "date_last_update",
+    "criticality",
+    "owner",
+    "team",
+    "deployment_method",
+    "depends_on",
+    "maintenance_schedule"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Lowercase identifier for the service (e.g. bitbucket, jira, aks).",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "examples": ["bitbucket", "jira", "cert-manager"]
+    },
+    "type": {
+      "type": "string",
+      "description": "workload = user-facing application (Jira, Bitbucket). service = infrastructure dependency (AKS, Postgres, cert-manager).",
+      "enum": ["workload", "service"]
+    },
+    "environment": {
+      "type": "string",
+      "description": "The environment this entry describes.",
+      "enum": ["production", "development", "staging"]
+    },
+    "version": {
+      "type": "string",
+      "description": "Current deployed version in semver format.",
+      "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$",
+      "examples": ["10.1.4", "1.13.0"]
+    },
+    "date_last_update": {
+      "type": "string",
+      "description": "Date this file was last updated (MM-DD-YYYY).",
+      "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-[0-9]{4}$",
+      "examples": ["04-20-2026"]
+    },
+    "criticality": {
+      "type": "string",
+      "description": "Operational criticality of this service.",
+      "enum": ["critical", "high", "medium", "low"]
+    },
+    "owner": {
+      "type": "string",
+      "description": "Primary individual owner (first name or username).",
+      "examples": ["dylan", "ivey"]
+    },
+    "team": {
+      "type": "string",
+      "description": "Team or squad responsible for this service.",
+      "examples": ["platform-engineering", "cloudfit"]
+    },
+    "deployment_method": {
+      "type": "string",
+      "description": "How the service is deployed and managed.",
+      "enum": ["helm", "bicep", "terraform", "manual", "managed"]
+    },
+    "url": {
+      "type": "string",
+      "description": "Primary endpoint or access URL for the service. Optional.",
+      "format": "uri",
+      "examples": ["https://bitbucket.eh.serco-na.us"]
+    },
+    "depends_on": {
+      "type": "array",
+      "description": "List of service names this entry depends on. Must reference valid names in the inventory.",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "examples": [["aks", "postgres", "cert-manager"]]
+    },
+    "maintenance_schedule": {
+      "type": "object",
+      "description": "Scheduled maintenance cadences.",
+      "required": ["version_upgrade", "backup_verification"],
+      "additionalProperties": false,
+      "properties": {
+        "version_upgrade": {
+          "type": "string",
+          "enum": ["weekly", "monthly", "quarterly", "biannual", "annual", "as-needed", "azure-managed"],
+          "description": "How often version upgrades are performed."
+        },
+        "backup_verification": {
+          "type": "string",
+          "enum": ["daily", "weekly", "monthly", "quarterly", "as-needed", "azure-managed"],
+          "description": "How often backup restores are verified."
+        }
+      }
+    },
+    "sla": {
+      "type": "object",
+      "description": "Service level targets. Optional but recommended for critical services.",
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "type": "string",
+          "description": "Target uptime percentage.",
+          "examples": ["99.9%", "99.5%"]
+        },
+        "rto": {
+          "type": "string",
+          "description": "Recovery Time Objective — how quickly the service must be restored after an outage.",
+          "examples": ["4h", "1h", "24h"]
+        },
+        "rpo": {
+          "type": "string",
+          "description": "Recovery Point Objective — maximum acceptable data loss window.",
+          "examples": ["1h", "24h", "4h"]
+        }
+      }
+    },
+    "runbook_path": {
+      "type": "string",
+      "description": "URL or path to the full operational runbook. Optional.",
+      "examples": [
+        "https://dev.azure.com/cloudfitsoftware/CloudFit/_wiki/wikis/MApp%20Wiki/6771/MW-PG-and-Wiki-Overview"
+      ]
+    },
+    "additional_links": {
+      "type": "array",
+      "description": "Optional list of supplementary links (repos, dashboards, docs, pipelines, etc.).",
+      "items": {
+        "type": "object",
+        "required": ["label", "url"],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Human-readable label for the link.",
+            "examples": ["Azure DevOps Repo", "Helm Values", "Grafana Dashboard"]
+          },
+          "url": {
+            "type": "string",
+            "description": "URL for the link.",
+            "format": "uri"
+          }
+        }
+      }
+    }
+  }
+}

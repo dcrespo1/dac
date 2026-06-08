@@ -1,0 +1,60 @@
+# {{ .Type | titlecase }} Runbook: {{ .Name | titlecase }}
+
+> **Last Updated:** {{ .DateLastUpdate }} | **Owner:** {{ .Owner | titlecase }} | **Criticality:** {{ .Criticality | upper }}
+
+---
+
+## Overview
+
+| Field | Value |
+|-------|-------|
+| **Name** | `{{ .Name }}` |
+| **Type** | {{ .Type | titlecase }} |
+| **Environment** | {{ .Environment | titlecase }} |
+| **Version** | `{{ .Version }}` |
+| **Criticality** | {{ .Criticality | titlecase }} |
+| **Owner** | {{ .Owner | titlecase }} |
+| **Last Updated** | {{ .DateLastUpdate }} |
+
+---
+
+## Dependencies
+
+The following services must be healthy for `{{ .Name }}` to operate:
+{{ range .DependsOn }}
+- `{{ . }}`
+{{- end }}
+
+---
+
+## Maintenance Schedule
+
+| Activity | Frequency |
+|----------|-----------|
+| Version Upgrade | {{ .MaintenanceSchedule.VersionUpgrade | titlecase }} |
+| Backup Verification | {{ .MaintenanceSchedule.BackupVerification | titlecase }} |
+{{ if .RunbookPath }}
+---
+
+## Operational Runbook
+
+> [!IMPORTANT]
+> Full operational documentation for **{{ .Name }}** is maintained separately.
+>
+> ### [Open Runbook]({{ .RunbookPath }})
+>
+> Covers: architecture, deployment steps, configuration, networking, troubleshooting, and vendor links.
+{{ end }}
+{{ if .AdditionalLinks }}
+---
+
+## Additional Links
+{{ range .AdditionalLinks }}
+- [{{ .Label }}]({{ .URL }})
+{{- end }}
+{{ end }}
+---
+
+## Notes
+
+> _TODO: Add any additional operational notes, known issues, or links to related runbooks._
